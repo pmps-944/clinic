@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | J.A.A.P Clinic</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fa-solid fa-staff-snake"></i>
+                <a href="/" style="text-decoration: none; color: inherit;"><span>J.A.A.P Clinic</span></a>
+            </div>
+            <div class="nav-buttons">
+                <span class="welcome-text"><i class="fa-solid fa-user-circle"></i> {{ current_user_name }}</span>
+                <a href="/logout" class="btn btn-danger-outline"><i class="fa-solid fa-right-from-bracket"></i>
+                    Logout</a>
+            </div>
+        </header>
+
+        <!-- Dashboard Tabs -->
+        <div class="dashboard-tabs">
+            <button class="dash-tab active" onclick="switchDashTab('booking', this)">
+                <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+            </button>
+            <button class="dash-tab" onclick="switchDashTab('history', this)">
+                <i class="fa-solid fa-clock-rotate-left"></i> My Appointments
+            </button>
+        </div>
+
+        <!-- Booking Section -->
+        <div id="booking" class="dash-content active">
+            <section class="booking-section" style="padding-top: 20px;">
+                <div class="glass-panel booking-form-container">
+                    <div class="booking-header">
+                        <i class="fa-solid fa-calendar-check" style="font-size: 2rem; color: var(--accent-green);"></i>
+                        <div>
+                            <h2>Book Your Appointment</h2>
+                            <p style="color: #94a3b8;">Select a specialist and confirm your details below</p>
+                        </div>
+                    </div>
+                    <form id="bookingForm">
+                        <div class="form-group">
+                            <label for="doctor"><i class="fa-solid fa-user-doctor"></i> Select Specialist</label>
+                            <div class="custom-select-wrapper">
+                                <select id="doctor" name="doctor_id" required>
+                                    <option value="" disabled selected>Choose a doctor...</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name"><i class="fa-solid fa-user"></i> Full Name</label>
+                                <input type="text" id="name" name="name" value="{{ current_user_name }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="age"><i class="fa-solid fa-cake-candles"></i> Age</label>
+                                <input type="number" id="age" name="age" required placeholder="Your age">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone"><i class="fa-solid fa-phone"></i> Phone Number</label>
+                                <input type="tel" id="phone" name="phone" required placeholder="+91 XXXXX XXXXX">
+                            </div>
+                            <div class="form-group">
+                                <label for="email"><i class="fa-solid fa-envelope"></i> Email</label>
+                                <input type="email" id="email" name="email" value="{{ current_user_email }}" readonly
+                                    style="background: rgba(255,255,255,0.05); opacity: 0.7;">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="problem"><i class="fa-solid fa-notes-medical"></i> Symptoms / Problem</label>
+                            <textarea id="problem" name="problem" rows="3"
+                                placeholder="Describe your symptoms or reason for visit..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address"><i class="fa-solid fa-location-dot"></i> Address</label>
+                            <textarea id="address" name="address" rows="2" placeholder="Your address"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fa-solid fa-check-circle"></i> Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <!-- Appointment History Section -->
+        <div id="history" class="dash-content">
+            <div class="glass-panel">
+                <div class="booking-header">
+                    <i class="fa-solid fa-clock-rotate-left" style="font-size: 2rem; color: var(--accent-purple);"></i>
+                    <div>
+                        <h2>My Appointment History</h2>
+                        <p style="color: #94a3b8;">Your past and upcoming appointments</p>
+                    </div>
+                </div>
+                <div id="userAppointmentsContainer">
+                    <div class="loading-spinner">
+                        <i class="fa-solid fa-spinner fa-spin"></i> Loading appointments...
+                    </div>
+                </div>
+                <div class="table-responsive" id="userAppointmentsTable" style="display: none;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>OP Number</th>
+                                <th>Doctor</th>
+                                <th>Specialty</th>
+                                <th>Problem</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="userAppointmentsBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noAppointments" class="empty-state" style="display: none;">
+                    <i class="fa-solid fa-calendar-xmark"></i>
+                    <h3>No Appointments Yet</h3>
+                    <p>Book your first appointment to get started!</p>
+                    <button class="btn btn-primary"
+                        onclick="switchDashTab('booking', document.querySelector('.dash-tab'))">
+                        <i class="fa-solid fa-calendar-plus"></i> Book Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content glass-panel">
+            <div class="success-icon">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h2>Booking Confirmed!</h2>
+            <p>Your appointment has been successfully scheduled.</p>
+            <div class="op-ticket">
+                <span>OP Number</span>
+                <h1 id="opNumberDisplay">OP-XXXX</h1>
+            </div>
+            <p class="small-text">Please save this number for your visit. A confirmation email has been sent.</p>
+            <button class="btn btn-primary" onclick="closeModal()">
+                <i class="fa-solid fa-check"></i> Done
+            </button>
+        </div>
+    </div>
+
+    <script src="/static/js/script.js"></script>
+</body>
+
+</html>
